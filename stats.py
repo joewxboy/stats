@@ -91,6 +91,20 @@ def display_table(stats: list[dict]) -> None:
             s["pids"],
         )
 
+    total_cpu = sum(_parse_percent(s["cpu"]) for s in stats)
+    total_mem = sum(_parse_percent(s["mem_perc"]) for s in stats)
+    total_pids = sum(int(s["pids"]) for s in stats if s["pids"].isdigit())
+    table.add_section()
+    table.add_row(
+        "[bold]TOTAL[/bold]",
+        f"[bold]{total_cpu:.2f}%[/bold]",
+        "[bold]—[/bold]",
+        f"[bold]{total_mem:.2f}%[/bold]",
+        "[bold]—[/bold]",
+        "[bold]—[/bold]",
+        f"[bold]{total_pids}[/bold]",
+    )
+
     console.print(table)
 
 
@@ -113,6 +127,7 @@ def display_charts(stats: list[dict]) -> None:
     plt.bar(names, cpu_vals, orientation="horizontal")
     plt.title("CPU Usage (%)")
     plt.xlabel("CPU %")
+    plt.xlim(0, 100)
     plt.theme("dark")
     plt.show()
 
@@ -121,6 +136,7 @@ def display_charts(stats: list[dict]) -> None:
     plt.bar(names, mem_vals, orientation="horizontal")
     plt.title("Memory Usage (%)")
     plt.xlabel("Mem %")
+    plt.xlim(0, 100)
     plt.theme("dark")
     plt.show()
 
