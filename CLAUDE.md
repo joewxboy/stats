@@ -6,13 +6,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Description
 
-A simple, maintainable tool that discovers running Docker containers and collects operational statistics (CPU, memory, storage, network I/O). Stats are persisted and displayed in both tabular and graphical formats. Claude must interactively query the user before attempting any action.
+A single-file Python tool (`stats.py`) that discovers running Docker containers and collects operational statistics (CPU, memory, network I/O, block I/O). Stats are persisted to CSV and displayed in both tabular and graphical formats in the terminal.
 
-### Expected Architecture (to be defined during build)
-- **Collection layer**: Shell out to `docker stats` / `docker inspect` / `docker system df`
-- **Storage layer**: Persist data (SQLite or flat file, e.g. CSV/JSON) for historical trending
-- **Output layer**: Tabular display (terminal table) and graphical format (e.g. ASCII chart, PNG, or HTML)
-- `tasks/` directory holds planning docs (`todo.md`) and lessons learned (`lessons.md`)
+## Running
+
+```bash
+pip install -r requirements.txt
+python stats.py
+```
+
+Requires Docker installed and at least one running container.
+
+## Architecture
+
+- **`stats.py`** — single entry point; four functions: `collect_stats`, `save_stats`, `display_table`, `display_charts`
+- **Collection**: `docker stats --no-stream --format <json-template>` — each stdout line is a separate JSON object (not an array)
+- **Storage**: Auto-created `data/` directory; each run writes `data/stats_YYYYMMDD_HHMMSS.csv`
+- **Table output**: `rich` library (`rich.table.Table`)
+- **Chart output**: `plotext` horizontal bar charts — CPU % then Mem %, rendered sequentially (not side-by-side)
+- **`tasks/`**: Planning docs (`todo.md`) and lessons learned (`lessons.md`)
 
 ---
 
